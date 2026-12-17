@@ -1,0 +1,22 @@
+{
+  "$comment": "Mesh.Reply: reply to a topic.",
+  "type": "object",
+  "required": [
+    "topic",
+    "body"
+  ],
+  "properties": {
+    "topic": {
+      "type": "integer"
+    },
+    "body": {
+      "type": "string"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

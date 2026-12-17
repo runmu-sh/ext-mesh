@@ -1,0 +1,15 @@
+{
+  "$comment": "Mesh.Seen: mark read without opening: one topic up to a row, or all: true for the whole feed.",
+  "type": "object",
+  "properties": {
+    "topic": {
+      "type": "integer"
+    },
+    "row": {
+      "type": "integer"
+    },
+    "all": {
+      "type": "boolean"
+    }
+  }
+}

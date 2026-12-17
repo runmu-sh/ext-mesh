@@ -1,0 +1,22 @@
+{
+  "$comment": "Mesh.Delete: take down your own post (needs the Mesh live).",
+  "type": "object",
+  "required": [
+    "topic",
+    "row"
+  ],
+  "properties": {
+    "topic": {
+      "type": "integer"
+    },
+    "row": {
+      "type": "integer"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

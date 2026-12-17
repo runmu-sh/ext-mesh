@@ -1,0 +1,26 @@
+{
+  "$comment": "Mesh.Post: start a topic on a board.",
+  "type": "object",
+  "required": [
+    "board",
+    "title",
+    "body"
+  ],
+  "properties": {
+    "board": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

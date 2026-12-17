@@ -1,0 +1,26 @@
+{
+  "$comment": "Mesh.Edit: change your own post (needs the Mesh live).",
+  "type": "object",
+  "required": [
+    "topic",
+    "row",
+    "body"
+  ],
+  "properties": {
+    "topic": {
+      "type": "integer"
+    },
+    "row": {
+      "type": "integer"
+    },
+    "body": {
+      "type": "string"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

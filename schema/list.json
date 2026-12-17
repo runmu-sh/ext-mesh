@@ -1,0 +1,21 @@
+{
+  "$comment": "Mesh.List: a board's topics, by board key.",
+  "type": "object",
+  "required": [
+    "board"
+  ],
+  "properties": {
+    "board": {
+      "type": "string"
+    },
+    "page": {
+      "type": "integer"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

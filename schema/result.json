@@ -1,0 +1,38 @@
+{
+  "$comment": "Mesh.Result: how a write went (post, reply, edit, delete, drop, or flush when held posts went up), in the words the =board app prints.",
+  "type": "object",
+  "required": [
+    "action",
+    "ok",
+    "text"
+  ],
+  "properties": {
+    "action": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "text": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "topic": {
+      "type": "integer"
+    },
+    "row": {
+      "type": "integer"
+    },
+    "gone": {
+      "type": "boolean"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

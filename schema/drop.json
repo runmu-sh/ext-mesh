@@ -1,0 +1,18 @@
+{
+  "$comment": "Mesh.Drop: drop a post still held on the pad.",
+  "type": "object",
+  "required": [
+    "id"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

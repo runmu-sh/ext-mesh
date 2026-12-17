@@ -1,0 +1,21 @@
+{
+  "$comment": "Mesh.Read: a topic's posts (page 0 or none: the first unread page). Marks the pad read.",
+  "type": "object",
+  "required": [
+    "topic"
+  ],
+  "properties": {
+    "topic": {
+      "type": "integer"
+    },
+    "page": {
+      "type": "integer"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    }
+  }
+}

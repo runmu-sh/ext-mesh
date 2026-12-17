@@ -1,0 +1,179 @@
+{
+  "$comment": "Mesh.Feed: what the wristpad's Mesh Board app shows now: the newest posts, the boards and the outbox, or why there is none (error). available: the pad has the app. cached: the epoch of the pad's last sync, when off-net.",
+  "type": "object",
+  "required": [
+    "available"
+  ],
+  "properties": {
+    "available": {
+      "type": "boolean"
+    },
+    "live": {
+      "type": "boolean"
+    },
+    "handle": {
+      "type": "string"
+    },
+    "error": {
+      "type": "string"
+    },
+    "cached": {
+      "type": "integer"
+    },
+    "cached_when": {
+      "type": "string"
+    },
+    "unread": {
+      "type": "integer"
+    },
+    "boards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/board"
+      }
+    },
+    "posts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/post"
+      }
+    },
+    "outbox": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "board": {
+      "type": "object",
+      "required": [
+        "key",
+        "title"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "topics": {
+          "type": "integer"
+        },
+        "last": {
+          "type": "integer"
+        },
+        "last_when": {
+          "type": "string"
+        }
+      }
+    },
+    "post": {
+      "type": "object",
+      "required": [
+        "topic",
+        "row",
+        "title",
+        "handle",
+        "text"
+      ],
+      "properties": {
+        "topic": {
+          "type": "integer"
+        },
+        "row": {
+          "type": "integer"
+        },
+        "board": {
+          "type": "string"
+        },
+        "board_title": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "handle": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "clipped": {
+          "type": "boolean"
+        },
+        "at": {
+          "type": "integer"
+        },
+        "when": {
+          "type": "string"
+        },
+        "edited": {
+          "type": "boolean"
+        },
+        "starter": {
+          "type": "boolean"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "mine": {
+          "type": "boolean"
+        },
+        "yours": {
+          "type": "boolean"
+        },
+        "new": {
+          "type": "boolean"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "board": {
+          "type": "string"
+        },
+        "board_title": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        },
+        "arrives_when": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

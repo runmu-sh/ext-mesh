@@ -1,0 +1,92 @@
+{
+  "$comment": "Mesh.Board: one page of a board's topics (answer to Mesh.List), or error.",
+  "type": "object",
+  "required": [
+    "board"
+  ],
+  "properties": {
+    "board": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "page": {
+      "type": "integer"
+    },
+    "pages": {
+      "type": "integer"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "live": {
+      "type": "boolean"
+    },
+    "cached": {
+      "type": "integer"
+    },
+    "error": {
+      "type": "string"
+    },
+    "ref": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/topic"
+      }
+    }
+  },
+  "$defs": {
+    "topic": {
+      "type": "object",
+      "required": [
+        "topic",
+        "title"
+      ],
+      "properties": {
+        "topic": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string"
+        },
+        "handle": {
+          "type": "string"
+        },
+        "at": {
+          "type": "integer"
+        },
+        "when": {
+          "type": "string"
+        },
+        "last": {
+          "type": "integer"
+        },
+        "last_when": {
+          "type": "string"
+        },
+        "replies": {
+          "type": "integer"
+        },
+        "rows": {
+          "type": "integer"
+        },
+        "new": {
+          "type": "boolean"
+        },
+        "mine": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
