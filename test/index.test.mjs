@@ -98,10 +98,10 @@ async function loadSource({ fresh = false } = {}) {
 }
 const type = (el, text) => { el.value = text; el.dispatchEvent(new win.Event('input', { bubbles: true })); };
 
-test('registration: panel right-bottom, order 42, singleton, show auto; the manifest declares Mesh 1 with schemas, onGmcp:Mesh, send-commands; settings; all disposed', async () => {
+test('registration: panel right-bottom, order 42, singleton, always listed (no show mode); the manifest declares Mesh 1 with schemas, onGmcp:Mesh, send-commands; settings; all disposed', async () => {
   const { host } = await setup();
   const { id, title, defaultPosition, order, singleton, show } = host.panels.get('mesh');
-  assert.deepEqual({ id, title, defaultPosition, order, singleton, show }, { id: 'mesh', title: 'Mesh', defaultPosition: 'right-bottom', order: 42, singleton: true, show: 'auto' });
+  assert.deepEqual({ id, title, defaultPosition, order, singleton, show }, { id: 'mesh', title: 'Mesh', defaultPosition: 'right-bottom', order: 42, singleton: true, show: undefined });
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.deepEqual(pkg.muclient.contributes.panels, [{ id: 'mesh', title: 'Mesh', order: 42, defaultPosition: 'right-bottom', singleton: true }]);
   assert.equal(pkg.muclient.contributes.gmcp[0].package, 'Mesh 1');
@@ -458,6 +458,30 @@ test('drop and mark read: DROP confirms then sends Mesh.Drop; MARK ALL READ send
   assert.deepEqual(gm().at(-1), ['Mesh.Seen', { all: true }]);
   host.gmcp('s1', 'Mesh.Result', { action: 'flush', ok: true, text: '2 held posts go up from your wristpad.' });
   assert.equal(host.toasts.at(-1).body, '2 held posts go up from your wristpad.');
+  p.off();
+  await host.unload();
+});
+
+test('disconnected: no session, or a link that is down, shows DISCONNECTED with no actions, whatever feed is held; reconnecting redraws the feed', async () => {
+  const { host, mount } = await setup();
+  const el = document.createElement('div');
+  document.body.append(el);
+  const off = host.panels.get('mesh').mount(el, { sid: null, worldId: null, params: {} });
+  assert.equal(el.querySelector('[data-testid=mesh-stat]').textContent, 'Disconnected');
+  assert.match(el.querySelector('[data-testid=mesh-disconnected]').textContent, /Connect to Torchship/);
+  assert.equal(el.querySelector('[data-testid=mesh-refresh]'), null);
+  off();
+  const p = mount();
+  host.gmcp('s1', 'Mesh.Feed', FEED);
+  assert.ok(p.q('[data-testid=mesh-post]'));
+  host.setState('s1', 'disconnected');
+  assert.equal(p.q('[data-testid=mesh-stat]').textContent, 'Disconnected');
+  assert.match(p.q('[data-testid=mesh-disconnected] .why').textContent, /Not connected to the game/);
+  assert.equal(p.q('[data-testid=mesh-post]'), null);
+  assert.equal(p.q('[data-testid=mesh-new-topic]'), null);
+  host.setState('s1', 'connected');
+  assert.ok(p.q('[data-testid=mesh-post]'), 'back on the feed');
+  assert.equal(host.errors.length, 0);
   p.off();
   await host.unload();
 });

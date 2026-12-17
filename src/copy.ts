@@ -17,6 +17,9 @@ export const COPY = {
   awaiting: 'Waiting for the Mesh',
   loading: 'Loading',
   noSignal: 'No signal',
+  disconnected: 'Disconnected',
+  disconnectedWhy: 'Not connected to the game. The Mesh comes back when you reconnect.',
+  noSessionWhy: 'Connect to Torchship to read the Mesh. It shows the boards through the Mesh Board app on your wristpad.',
   noPosts: 'Nothing on the boards yet',
   noTopics: 'No topics on this board yet',
   // sections

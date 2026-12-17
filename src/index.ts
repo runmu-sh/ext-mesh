@@ -19,7 +19,10 @@
  *
  * The badge is the feed's unread count. New posts by others raise a toast (grouped, with READ), and a reply to a topic
  * you started a mention, on the effect owner only and never on replay; Settings can limit alerts to replies to you.
- * The panel is shown 'auto' but touched only by a feed whose pad has the app, so a player without it never gets it.
+ * The panel is always listed in Views, and added on its own the first time a session's pad has the app. When it can't
+ * show the boards it says why, as Spacebook does: DISCONNECTED (no session, or the link is down), WAITING FOR THE MESH
+ * (connected, no feed yet), or NO SIGNAL over the game's reason (no wristpad, no app, the app stopped, no carrier and
+ * nothing synced).
  * Activation is `onGmcp:Mesh`. Like Spacebook, a connected session without a feed asks (`Mesh.Get`) on a backoff and
  * re-declares `Mesh 1` from the second step, never disposing a declaration early.
  */
@@ -231,6 +234,8 @@ interface PanelAnswer {
   topic(t: MeshTopic): void;
   result(r: MeshResult): boolean;
   feed(): void;
+  /** The session's link changed: redraw. */
+  state(): void;
   openTopic(topic: number): void;
 }
 
@@ -326,6 +331,8 @@ export default defineExtension({
       const drafts = new Map<number, { text: string; ref: string; error: string; sending: boolean }>();
       const draftOf = (t: number) => drafts.get(t) ?? drafts.set(t, { text: '', ref: '', error: '', sending: false }).get(t)!;
       const feed = () => (sid ? feeds.get(sid) ?? null : null);
+      /** No session, or its link is not up: the Disconnected screen, whatever feed is held. */
+      const offline = () => !sid || !connected(sid);
       const top = () => views[views.length - 1];
 
       const push = (v: MeshView) => { views.push(v); if (views.length > 20) views.shift(); draw(true); };
@@ -404,19 +411,23 @@ export default defineExtension({
           }
           draw();
         },
+        state: () => draw(),
         openTopic: (topic) => { views.length = 0; openT(topic); },
       };
 
       // ─── drawing ───
       const statusLine = (f: MeshFeed | null) => {
         const refresh = h('button', { class: `${css.cmd} refresh`, type: 'button', 'data-testid': 'mesh-refresh', title: COPY.refresh, onclick: () => { if (sid) void refreshNow(sid); } }, COPY.refresh);
+        if (offline()) return h('div', { class: 'stat', 'data-testid': 'mesh-stat' }, h('span', { class: 'lamp' }), h('span', { class: 'lbl' }, COPY.disconnected));
         if (!f || f.error) return h('div', { class: 'stat', 'data-testid': 'mesh-stat' }, h('span', { class: 'lamp' }), h('span', { class: 'lbl' }, f ? COPY.noSignal : COPY.awaiting), refresh);
         if (f.live) return h('div', { class: 'stat live', 'data-testid': 'mesh-stat' }, h('span', { class: 'lamp' }), h('span', { class: 'lbl' }, COPY.live), f.handle ? h('span', { class: 'who' }, COPY.as(f.handle)) : null, refresh);
         return h('div', { class: 'stat off', 'data-testid': 'mesh-stat' }, h('span', { class: 'lamp' }), h('span', { class: 'lbl' }, COPY.noCarrier), f.cached_when ? h('span', { class: 'who', 'data-testid': 'mesh-cached' }, COPY.lastSync(f.cached_when)) : null, refresh);
       };
       const head = (label: string, n?: number) => h('div', { class: css.secHead, role: 'heading', 'aria-level': '3' }, n === undefined ? label : `${label} (${n})`, h('span', { class: css.secClose, 'aria-hidden': 'true' }));
       const empty = (text: string, testid = 'mesh-empty') => h('p', { class: `${css.empty} awaiting`, 'data-testid': testid }, text);
-      const reason = (why: string) => h('div', { class: 'reason', 'data-testid': 'mesh-reason', role: 'status' }, h('span', { class: 'lbl' }, COPY.noSignal), h('span', { class: 'why' }, why));
+      const reason = (why: string, label: string = COPY.noSignal, testid = 'mesh-reason') => h('div', { class: 'reason', 'data-testid': testid, role: 'status' }, h('span', { class: 'lbl' }, label), h('span', { class: 'why' }, why));
+      /** The screen for a panel with no session or a link that is down. */
+      const disconnectedScreen = () => [statusLine(null), h('div', { class: 'scroll' }, reason(sid ? COPY.disconnectedWhy : COPY.noSessionWhy, COPY.disconnected, 'mesh-disconnected'))];
       const plate = (text: string, mod: string, testid = 'mesh-tag') => h('span', { class: `${css.plate} ${mod} tag`, 'data-testid': testid }, text);
       const tagsOf = (p: { new: boolean; mine: boolean; yours?: boolean }) => [
         p.new ? plate(COPY.tagNew, css.hot) : null,
@@ -617,7 +628,7 @@ export default defineExtension({
         const act = root.ownerDocument.activeElement as HTMLInputElement | HTMLTextAreaElement | null;
         const name = act && root.contains(act) ? act.getAttribute('name') : null;
         const caret = name ? act!.selectionStart ?? null : null;
-        const out = !v ? renderHome(f) : v.kind === 'board' ? renderBoard(f, v) : v.kind === 'topic' ? renderTopic(f, v) : renderCompose(f, v);
+        const out = offline() ? disconnectedScreen() : !v ? renderHome(f) : v.kind === 'board' ? renderBoard(f, v) : v.kind === 'topic' ? renderTopic(f, v) : renderCompose(f, v);
         root.replaceChildren(...out);
         const sc = root.querySelector('.scroll');
         if (sc) sc.scrollTop = scrollTop;
@@ -632,7 +643,7 @@ export default defineExtension({
       return () => { set?.delete(answer); root.remove(); };
     };
 
-    mu.panels.register({ id: ID, title: COPY.title, singleton: true, defaultPosition: 'right-bottom', order: 42, show: 'auto', mount });
+    mu.panels.register({ id: ID, title: COPY.title, singleton: true, defaultPosition: 'right-bottom', order: 42, mount });
 
     ctx.subscriptions.push(mu.sessions.each((s) => {
       let touched = false;
@@ -642,12 +653,12 @@ export default defineExtension({
         if (!f) { if (data === undefined) { feeds.delete(s.id); for (const a of answersOf(s.id)) a.feed(); askFresh(s.id); } return; }
         feeds.set(s.id, f);
         stopAsking(s.id);
-        // Only a pad with the app brings the panel up; a player without it never sees one added.
+        // Listed in Views always; added on its own only once a pad with the app sends a feed.
         if (!touched && f.available) { touched = true; mu.panels.touch(ID, s.id); }
         announce(s.id, f, !!m.replay);
         for (const a of answersOf(s.id)) a.feed();
       }, { sid: s.id });
-      const offS = mu.sessions.on('state', (ref) => { if (ref.state === 'connected') askFresh(s.id); else stopAsking(s.id); }, { sid: s.id });
+      const offS = mu.sessions.on('state', (ref) => { if (ref.state === 'connected') askFresh(s.id); else stopAsking(s.id); for (const a of answersOf(s.id)) a.state(); }, { sid: s.id });
       askLater(s.id);
       const offB = mu.gmcp.on('Mesh.Board', (data, m) => { const p = boardPageOf(data); if (p && !m.replay) for (const a of answersOf(s.id)) a.board(p); }, { sid: s.id });
       const offT = mu.gmcp.on('Mesh.Topic', (data, m) => { const t = topicOf(data); if (t && !m.replay) for (const a of answersOf(s.id)) a.topic(t); }, { sid: s.id });

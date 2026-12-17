@@ -2,7 +2,7 @@
 
 The Mesh panel of [μClient](https://runmu.sh) for [Torchship](https://torchship.org): the in-character Mesh boards (General, Buy / Sell, Advertisements) as the **Mesh Board** app on your wristpad sees them. A live feed of new posts, every board and topic, and posting, replying, editing and taking down your own posts, without typing `=board`. Only the IC boards: the OOC `@forums` are not here.
 
-First-party, on the [marketplace](https://runmu.sh/marketplace/x/mesh). Install it from **☰ → Extensions → Discover**. It wakes when a game sends the `Mesh` GMCP package and adds itself (right bottom) the first time your wristpad, with the Mesh Board app installed, sends a feed. A character without the app never sees the panel added. Turn it off per world in **Extensions → Installed**.
+First-party, on the [marketplace](https://runmu.sh/marketplace/x/mesh). Install it from **☰ → Extensions → Discover**. The panel is always listed in **Views**. It adds itself (right bottom) the first time your wristpad, with the Mesh Board app installed, sends a feed. When it can't show the boards it says why: **DISCONNECTED** (no session, or the link is down), **WAITING FOR THE MESH** (connected, no feed yet), or **NO SIGNAL** over the game's reason (no wristpad, the app not installed or stopped, no carrier and nothing synced). Turn it off per world in **Extensions → Installed**.
 
 ## What the game needs
 The feed comes from the wristpad your character wears or carries, and passes the same gate `=board` does: the Mesh Board app installed and running, in character, outside a dead zone. On the net (a NetSat carrier) it is live. Off-net it shows the pad's last sync, and new posts and replies wait on the pad (in the outbox) until it has a carrier again, as with `=board`. Editing and taking down a post need the net.
@@ -24,7 +24,7 @@ The feed comes from the wristpad your character wears or carries, and passes the
   Barely used…
                                               [ MARK ALL READ ]
 ```
-- **Status line.** `LIVE · as <your alias>`, or `NO CARRIER · last sync <when>` off-net, or `NO SIGNAL` with the reason the game gives (no wristpad, the app not installed or stopped, no carrier and nothing synced). `[ REFRESH ]` asks for the feed again.
+- **Status line.** `LIVE · as <your alias>`, or `NO CARRIER · last sync <when>` off-net, or `NO SIGNAL` with the reason the game gives, or `DISCONNECTED` while the session is not connected. `[ REFRESH ]` asks for the feed again.
 - **FEED.** ┤OUTBOX├: your posts held on the pad (`HELD`, with `[ DROP ]`) or on their way (`SENDING`, with when they land); a bounced one shows why. ┤LATEST├: the newest posts across the boards, newest first, with `NEW` (past your read mark), `YOURS`, and `REPLY TO YOU` (a new post in a topic you started). A taken-down post reads *Taken down*. A row opens its topic.
 - **BOARDS.** Each board with its topic count and last activity. A board opens its topics, paged, with `NEW` and `YOURS`.
 - **A topic.** Every post with its number, alias, time, *edited*. `[ EDIT ]` and `[ TAKE DOWN ]` are on your own posts while live (take down asks first). Your replies still on the pad sit at the end with their state. Below is a reply box (Ctrl+Enter sends; off-net it holds for sync). Opening a topic marks it read on the pad, as `=board read` does, and a live update to the open topic reloads it.
@@ -42,7 +42,7 @@ Topics are the board-wide topic numbers and rows `=board` shows, boards their ke
 
 | Direction | Message | Payload |
 |---|---|---|
-| in | `Mesh.Feed` | `{ available, live, handle, unread, boards: [board], posts: [post], outbox: [entry], cached?, cached_when?, error? }`. `available` is false when there is no wristpad or no Mesh Board app on it (the panel is then never added). `error` is why there is no feed. `cached` (unix seconds) marks the pad's last sync, off-net |
+| in | `Mesh.Feed` | `{ available, live, handle, unread, boards: [board], posts: [post], outbox: [entry], cached?, cached_when?, error? }`. `available` is false when there is no wristpad or no Mesh Board app on it (the panel is then not added on its own, but stays in Views and shows the reason). `error` is why there is no feed. `cached` (unix seconds) marks the pad's last sync, off-net |
 | in | `Mesh.Board` | `{ board, title, description, page, pages, total, live, cached?, topics: [{ topic, title, handle, at, when, last, last_when, replies, rows, new, mine }] }` or `{ board, error }` |
 | in | `Mesh.Topic` | `{ topic, board, board_title, title, page, pages, total, first, live, cached?, posts: [post], pending: [{ id, status, handle, text, when }] }` or `{ topic, error }` |
 | in | `Mesh.Result` | `{ action, ok, text, status?, topic?, row?, gone?, ref? }`: `text` is the line `=board` prints; `status` is `posted`, `sent` or `held` for a write; `action` `flush` when held posts go up |

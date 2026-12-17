@@ -1,6 +1,6 @@
 {
   "name": "@runmu.sh/ext-mesh",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The Mesh board panel for Torchship: a live feed of the in-character Mesh boards (General, Buy / Sell, Advertisements) as your wristpad's Mesh Board app sees them, with topic lists, threads, new-post alerts, and posting, replying, editing and taking down your own posts, from GMCP Mesh. Off the net it shows the pad's last sync and keeps what you write in the pad's outbox.",
   "keywords": [
     "mesh",
@@ -74,19 +74,58 @@
         {
           "package": "Mesh 1",
           "messages": {
-            "Mesh.Feed": { "dir": "in", "schema": "schema/feed.json" },
-            "Mesh.Board": { "dir": "in", "schema": "schema/board.json" },
-            "Mesh.Topic": { "dir": "in", "schema": "schema/topic.json" },
-            "Mesh.Result": { "dir": "in", "schema": "schema/result.json" },
-            "Mesh.Get": { "dir": "out", "schema": "schema/empty.json" },
-            "Mesh.List": { "dir": "out", "schema": "schema/list.json" },
-            "Mesh.Read": { "dir": "out", "schema": "schema/read.json" },
-            "Mesh.Seen": { "dir": "out", "schema": "schema/seen.json" },
-            "Mesh.Post": { "dir": "out", "schema": "schema/post.json" },
-            "Mesh.Reply": { "dir": "out", "schema": "schema/reply.json" },
-            "Mesh.Edit": { "dir": "out", "schema": "schema/edit.json" },
-            "Mesh.Delete": { "dir": "out", "schema": "schema/delete.json" },
-            "Mesh.Drop": { "dir": "out", "schema": "schema/drop.json" }
+            "Mesh.Feed": {
+              "dir": "in",
+              "schema": "schema/feed.json"
+            },
+            "Mesh.Board": {
+              "dir": "in",
+              "schema": "schema/board.json"
+            },
+            "Mesh.Topic": {
+              "dir": "in",
+              "schema": "schema/topic.json"
+            },
+            "Mesh.Result": {
+              "dir": "in",
+              "schema": "schema/result.json"
+            },
+            "Mesh.Get": {
+              "dir": "out",
+              "schema": "schema/empty.json"
+            },
+            "Mesh.List": {
+              "dir": "out",
+              "schema": "schema/list.json"
+            },
+            "Mesh.Read": {
+              "dir": "out",
+              "schema": "schema/read.json"
+            },
+            "Mesh.Seen": {
+              "dir": "out",
+              "schema": "schema/seen.json"
+            },
+            "Mesh.Post": {
+              "dir": "out",
+              "schema": "schema/post.json"
+            },
+            "Mesh.Reply": {
+              "dir": "out",
+              "schema": "schema/reply.json"
+            },
+            "Mesh.Edit": {
+              "dir": "out",
+              "schema": "schema/edit.json"
+            },
+            "Mesh.Delete": {
+              "dir": "out",
+              "schema": "schema/delete.json"
+            },
+            "Mesh.Drop": {
+              "dir": "out",
+              "schema": "schema/drop.json"
+            }
           }
         }
       ],

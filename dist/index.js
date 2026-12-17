@@ -20,6 +20,9 @@ var COPY = {
   awaiting: "Waiting for the Mesh",
   loading: "Loading",
   noSignal: "No signal",
+  disconnected: "Disconnected",
+  disconnectedWhy: "Not connected to the game. The Mesh comes back when you reconnect.",
+  noSessionWhy: "Connect to Torchship to read the Mesh. It shows the boards through the Mesh Board app on your wristpad.",
   noPosts: "Nothing on the boards yet",
   noTopics: "No topics on this board yet",
   // sections
@@ -417,6 +420,7 @@ var index_default = defineExtension({
       const drafts = /* @__PURE__ */ new Map();
       const draftOf = (t) => drafts.get(t) ?? drafts.set(t, { text: "", ref: "", error: "", sending: false }).get(t);
       const feed = () => sid ? feeds.get(sid) ?? null : null;
+      const offline = () => !sid || !connected(sid);
       const top = () => views[views.length - 1];
       const push = (v) => {
         views.push(v);
@@ -529,6 +533,7 @@ var index_default = defineExtension({
           }
           draw();
         },
+        state: () => draw(),
         openTopic: (topic) => {
           views.length = 0;
           openT(topic);
@@ -538,13 +543,15 @@ var index_default = defineExtension({
         const refresh = h("button", { class: `${css.cmd} refresh`, type: "button", "data-testid": "mesh-refresh", title: COPY.refresh, onclick: () => {
           if (sid) void refreshNow(sid);
         } }, COPY.refresh);
+        if (offline()) return h("div", { class: "stat", "data-testid": "mesh-stat" }, h("span", { class: "lamp" }), h("span", { class: "lbl" }, COPY.disconnected));
         if (!f || f.error) return h("div", { class: "stat", "data-testid": "mesh-stat" }, h("span", { class: "lamp" }), h("span", { class: "lbl" }, f ? COPY.noSignal : COPY.awaiting), refresh);
         if (f.live) return h("div", { class: "stat live", "data-testid": "mesh-stat" }, h("span", { class: "lamp" }), h("span", { class: "lbl" }, COPY.live), f.handle ? h("span", { class: "who" }, COPY.as(f.handle)) : null, refresh);
         return h("div", { class: "stat off", "data-testid": "mesh-stat" }, h("span", { class: "lamp" }), h("span", { class: "lbl" }, COPY.noCarrier), f.cached_when ? h("span", { class: "who", "data-testid": "mesh-cached" }, COPY.lastSync(f.cached_when)) : null, refresh);
       };
       const head = (label, n) => h("div", { class: css.secHead, role: "heading", "aria-level": "3" }, n === void 0 ? label : `${label} (${n})`, h("span", { class: css.secClose, "aria-hidden": "true" }));
       const empty = (text, testid = "mesh-empty") => h("p", { class: `${css.empty} awaiting`, "data-testid": testid }, text);
-      const reason = (why) => h("div", { class: "reason", "data-testid": "mesh-reason", role: "status" }, h("span", { class: "lbl" }, COPY.noSignal), h("span", { class: "why" }, why));
+      const reason = (why, label = COPY.noSignal, testid = "mesh-reason") => h("div", { class: "reason", "data-testid": testid, role: "status" }, h("span", { class: "lbl" }, label), h("span", { class: "why" }, why));
+      const disconnectedScreen = () => [statusLine(null), h("div", { class: "scroll" }, reason(sid ? COPY.disconnectedWhy : COPY.noSessionWhy, COPY.disconnected, "mesh-disconnected"))];
       const plate = (text, mod, testid = "mesh-tag") => h("span", { class: `${css.plate} ${mod} tag`, "data-testid": testid }, text);
       const tagsOf = (p) => [
         p.new ? plate(COPY.tagNew, css.hot) : null,
@@ -838,7 +845,7 @@ var index_default = defineExtension({
         const act = root.ownerDocument.activeElement;
         const name = act && root.contains(act) ? act.getAttribute("name") : null;
         const caret = name ? act.selectionStart ?? null : null;
-        const out = !v ? renderHome(f) : v.kind === "board" ? renderBoard(f, v) : v.kind === "topic" ? renderTopic(f, v) : renderCompose(f, v);
+        const out = offline() ? disconnectedScreen() : !v ? renderHome(f) : v.kind === "board" ? renderBoard(f, v) : v.kind === "topic" ? renderTopic(f, v) : renderCompose(f, v);
         root.replaceChildren(...out);
         const sc = root.querySelector(".scroll");
         if (sc) sc.scrollTop = scrollTop;
@@ -861,7 +868,7 @@ var index_default = defineExtension({
         root.remove();
       };
     };
-    mu.panels.register({ id: ID, title: COPY.title, singleton: true, defaultPosition: "right-bottom", order: 42, show: "auto", mount });
+    mu.panels.register({ id: ID, title: COPY.title, singleton: true, defaultPosition: "right-bottom", order: 42, mount });
     ctx.subscriptions.push(mu.sessions.each((s) => {
       let touched = false;
       waits.set(s.id, { timer: null, step: 0, redeclared: 0 });
@@ -887,6 +894,7 @@ var index_default = defineExtension({
       const offS = mu.sessions.on("state", (ref) => {
         if (ref.state === "connected") askFresh(s.id);
         else stopAsking(s.id);
+        for (const a of answersOf(s.id)) a.state();
       }, { sid: s.id });
       askLater(s.id);
       const offB = mu.gmcp.on("Mesh.Board", (data, m) => {
